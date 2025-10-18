@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual Environment
+/venv/
+
+# Database Lokal (Kita sudah pindah ke Postgres)
+db.sqlite3
+
+# File Rahasia (jika Anda menggunakannya)
+*.env
+
+# Folder static hasil collectstatic
+/static_root/

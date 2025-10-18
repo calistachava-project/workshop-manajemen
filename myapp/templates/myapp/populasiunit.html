@@ -1,0 +1,61 @@
+{% extends "myapp/base.html" %}
+
+{% block title %}Daftar Unit{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Equipment List</h2>
+
+    <!-- Tombol Upload Excel -->
+    <form action="{% url 'upload_excel' %}" method="POST" enctype="multipart/form-data" class="d-flex align-items-center">
+        {% csrf_token %}
+        <input type="file" name="excel_file" accept=".xlsx" class="form-control form-control-sm me-2" required>
+        <button type="submit" class="btn btn-success btn-sm">Upload Excel</button>
+    </form>
+</div>
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show mt-3" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  {% endfor %}
+{% endif %}
+
+<!-- Tabel Data Unit -->
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Unit ID</th>
+            <th>Category</th>
+            <th>Brand</th>
+            <th>Model</th>
+            <th>Serial Number</th>
+            <th>Manufacturing Year</th>
+            <th>Site</th>
+            <th>Hourmeter</th>
+            <th>Kilometer</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for unit in data_unit %}
+        <tr>
+            <td>{{ unit.Unit_ID }}</td>
+            <td>{{ unit.Category }}</td>
+            <td>{{ unit.Brand }}</td>
+            <td>{{ unit.Model }}</td>
+            <td>{{ unit.Serial_Number }}</td>
+            <td>{{ unit.Manufacturing_Year }}</td>
+            <td>{{ unit.Site }}</td>
+            <td>{{ unit.Hourmeter }}</td>
+            <td>{{ unit.Kilometer }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="9" class="text-center">Belum ada data unit.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'myapp/base.html' %}
+{% load static %}
+{% block content %}
+<div class="container mt-4">
+    <h3>Summary Maintenance</h3>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <form method="POST" enctype="multipart/form-data" action="{% url 'upload_maintenance_excel' %}" class="d-flex">
+            {% csrf_token %}
+            <div class="input-group" style="max-width: 400px;">
+                <input type="file" name="excel_file" class="form-control" accept=".xls,.xlsx" required>
+                <button type="submit" class="btn btn-primary">Upload Data Excel</button>
+            </div>
+        </form>
+
+        <a href="{% url 'populasiunit' %}" class="btn btn-info">Kelola Unit</a> 
+    </div>
+
+    <hr>
+
+    <div class="table-responsive">
+        <table class="table table-striped mt-3 table-sm">
+            <thead>
+                <tr>
+                    <th>Aksi</th>
+                    <th>Date IN</th>
+                    <th>Work Order</th>
+                    <th>Unit ID</th>
+                    <th>Location</th>
+                    <th>Code</th>
+                    <th>Problem</th>
+                    <th>Job Description</th>
+                    <th>HM</th>
+                    <th>KM</th>
+                    <th>Date Finish</th>
+                    <th>Mechanic</th>
+                    <th>Plan Maintenance</th>
+                    <th>Reference</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in data_maintenance %} 
+                <tr>
+                    <td>
+                        <a href="{% url 'edit_maintenance_summary' maintenance_id=m.id %}" class="btn btn-sm btn-warning text-dark">
+                            Edit
+                        </a>
+                    </td>
+                    <td>{{ m.date_in|date:"Y-m-d" }}</td> 
+                    <td>{{ m.work_order|default:"-" }}</td>
+                    
+                    <td>{{ m.unit.unit_id|default:m.unit }}</td> 
+                    
+                    <td>{{ m.location|default:"-" }}</td>
+                    <td>{{ m.code|default:"-" }}</td>
+                    <td title="{{ m.problem|default:'-' }}">{{ m.problem|truncatechars:50|default:"-" }}</td>
+                    <td title="{{ m.job_description|default:'-' }}">{{ m.job_description|truncatechars:50|default:"-" }}</td>
+                    
+                    <td>{{ m.hm|default:"-" }}</td>
+                    <td>{{ m.km|default:"-" }}</td>
+                    <td>{{ m.date_finish|default:"-" }}</td>
+                    <td>{{ m.mechanic|default:"-" }}</td>
+                    <td>{{ m.plan_hm_pre|default:"-" }}</td>
+                    <td>{{ m.reference|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="14" class="text-center">Belum ada data.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

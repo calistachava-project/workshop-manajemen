@@ -1,0 +1,317 @@
+{% extends 'myapp/base.html' %}
+{% load static %}
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="col-12">
+
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+
+        {% if maintenance %}
+        <div class="card shadow-lg mb-5">
+            <div class="card-header pb-0 bg-light">
+                <h5 class="mb-0">Edit Summary Maintenance</h5>
+                <p class="text-sm">WO: <strong>{{ maintenance.work_order }}</strong> | Unit: <strong>{{
+                            maintenance.unit.Unit_ID }}</strong> ({{ maintenance.unit.Brand }} {{ maintenance.unit.Model }})
+                </p>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="id_date_in">Date IN <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="id_date_in" name="date_in"
+                                    value="{{ date_in_str }}" required readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="id_work_order">Work Order <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="id_work_order" name="work_order"
+                                    value="{{ maintenance.work_order }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="id_location">Location</label>
+                                <input type="text" class="form-control" id="id_location" name="location"
+                                    value="{{ maintenance.location|default:'' }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group"><label for="id_problem">Problem <span
+                                            class="text-danger">*</span></label><textarea class="form-control"
+                                        id="id_problem" name="problem" rows="3"
+                                        required>{{ maintenance.problem }}</textarea></div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group"><label for="id_job_description">Job Description <span
+                                            class="text-danger">*</span></label><textarea class="form-control"
+                                        id="id_job_description" name="job_description" rows="3"
+                                        required>{{ maintenance.job_description }}</textarea></div>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group"><label for="id_hm">Hourmeter (HM)</label><input type="number"
+                                        class="form-control" id="id_hm" name="hm" value="{{ maintenance.hm|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group"><label for="id_km">Kilometer (KM)</label><input type="number"
+                                        class="form-control" id="id_km" name="km" value="{{ maintenance.km|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group"><label for="id_code">Code</label><input type="text"
+                                        class="form-control" id="id_code" name="code"
+                                        value="{{ maintenance.code|default:'' }}"></div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group"><label for="id_mechanic">Mechanic</label><input type="text"
+                                        class="form-control" id="id_mechanic" name="mechanic"
+                                        value="{{ maintenance.mechanic|default:'' }}"></div>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group"><label for="id_date_finish">Date Finish</label><input type="date"
+                                        class="form-control" id="id_date_finish" name="date_finish"
+                                        value="{{ date_finish_str }}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group"><label for="id_plan_hm_pre">Plan HM Preventive</label><input
+                                        type="number" class="form-control" id="id_plan_hm_pre" name="plan_hm_pre"
+                                        value="{{ maintenance.plan_hm_pre|default:'' }}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group"><label for="id_reference">Reference</label><input type="text"
+                                        class="form-control" id="id_reference" name="reference"
+                                        value="{{ maintenance.reference|default:'' }}"></div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-4">
+                        <a href="{% url 'maintenance_list_filterable' %}" class="btn btn-secondary me-2">Batal Edit</a>
+                        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <h5 class="mt-5 mb-3">Summary Service</h5>
+        
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            
+            <div class="d-flex">
+                <button type="button" class="btn btn-info me-2" data-bs-toggle="modal" data-bs-target="#inputModal">
+                    <i class="fa fa-plus"></i> Input Data Baru
+                </button>
+
+                <button type="button" class="btn btn-success me-2" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                    <i class="fa fa-upload"></i> Upload Excel
+                </button>
+
+                <a href="{% url 'download_maintenance_excel' %}" class="btn btn-primary">
+                    <i class="fa fa-download"></i> Download Data
+                </a>
+            </div>
+
+            <form method="GET" action="{% url 'maintenance_list_filterable' %}" class="m-0">
+                <div class="input-group" style="max-width: 400px;">
+                    <input type="text" name="q" class="form-control" placeholder="Cari UNIT/WO"
+                        value="{{ search_query|default:'' }}">
+                    <button class="btn btn-outline-secondary" type="submit">Cari</button>
+                    {% if search_query %}
+                    <a href="{% url 'maintenance_list_filterable' %}" class="btn btn-outline-danger">Reset</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered mt-3 table-sm">
+                <thead>
+                    <tr>
+                        <th>Date IN</th>
+                        <th>Work Order</th>
+                        <th>Unit ID</th>
+                        <th>Location</th>
+                        <th>Code</th>
+                        <th>Problem</th>
+                        <th>Job Desc</th>
+                        <th>HM</th>
+                        <th>KM</th>
+                        <th>Date Finish</th>
+                        <th>Mechanic</th>
+                        <th>Plan HM Pre</th>
+                        <th>Reference</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in data_maintenance %}
+                    <tr>
+                        <td>{{ m.date_in|date:"Y-m-d" }}</td>
+                        <td>{{ m.work_order|default:"-" }}</td>
+                        <td>{{ m.unit.Unit_ID }}</td>
+                        <td>{{ m.location|default:"-" }}</td>
+                        <td>{{ m.code|default:"-" }}</td>
+                        <td>{{ m.problem|default:"-" }}</td> 
+                        <td>{{ m.job_description|default:"-" }}</td>
+                        <td>{{ m.hm|default:"-" }}</td>
+                        <td>{{ m.km|default:"-" }}</td>
+                        <td>{{ m.date_finish|default:"-" }}</td>
+                        <td>{{ m.mechanic|default:"-" }}</td>
+                        <td>{{ m.plan_hm_pre|default:"-" }}</td>
+                        <td>{{ m.reference|default:"-" }}</td>
+
+                        <td class="text-center">
+                            <a href="{% url 'edit_maintenance_summary' maintenance_id=m.id %}"
+                                class="btn btn-sm btn-warning">
+                                Edit
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="14" class="text-center">{% if search_query %}Tidak ada data yang cocok dengan "{{
+                            search_query }}".{% else %}Belum ada data.{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+
+<div class="modal fade" id="uploadModal" tabindex="-1" aria-labelledby="uploadModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{% url 'upload_maintenance_excel' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title" id="uploadModalLabel">Upload Data Maintenance</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Pilih file Excel (.xls atau .xlsx) untuk diunggah. Pastikan kolom sesuai dengan database
+                        (Unit_ID, work_order, date_in, problem, dll.).</p>
+                    <input type="file" name="excel_file" class="form-control" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-success">Upload dan Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="inputModal" tabindex="-1" aria-labelledby="inputModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl"> 
+        <div class="modal-content">
+            <form method="POST" action="{% url 'input_maintenance_new' %}">
+                {% csrf_token %} 
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title" id="inputModalLabel">Input Data Maintenance Baru</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    {% if form_new.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form_new.non_field_errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="{{ form_new.unit_id.id_for_label }}">{{ form_new.unit_id.label }} <span class="text-danger">*</span></label>
+                                {{ form_new.unit_id }}
+                                {% if form_new.unit_id.errors %}<small class="text-danger">{{ form_new.unit_id.errors }}</small>{% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="{{ form_new.work_order.id_for_label }}">{{ form_new.work_order.label }} <span class="text-danger">*</span></label>
+                                {{ form_new.work_order }}
+                                {% if form_new.work_order.errors %}<small class="text-danger">{{ form_new.work_order.errors }}</small>{% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="{{ form_new.date_in.id_for_label }}">{{ form_new.date_in.label }} <span class="text-danger">*</span></label>
+                                {{ form_new.date_in }}
+                                {% if form_new.date_in.errors %}<small class="text-danger">{{ form_new.date_in.errors }}</small>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+                    
+                    <div class="row">
+                        <div class="col-md-4"><div class="form-group"><label for="{{ form_new.location.id_for_label }}">{{ form_new.location.label }}</label>{{ form_new.location }}</div></div>
+                        <div class="col-md-4"><div class="form-group"><label for="{{ form_new.code.id_for_label }}">{{ form_new.code.label }}</label>{{ form_new.code }}</div></div>
+                        <div class="col-md-4"><div class="form-group"><label for="{{ form_new.mechanic.id_for_label }}">{{ form_new.mechanic.label }}</label>{{ form_new.mechanic }}</div></div>
+                    </div>
+                    <hr>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form_new.problem.id_for_label }}">{{ form_new.problem.label }} <span class="text-danger">*</span></label>
+                                {{ form_new.problem }}
+                                {% if form_new.problem.errors %}<small class="text-danger">{{ form_new.problem.errors }}</small>{% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form_new.job_description.id_for_label }}">{{ form_new.job_description.label }} <span class="text-danger">*</span></label>
+                                {{ form_new.job_description }}
+                                {% if form_new.job_description.errors %}<small class="text-danger">{{ form_new.job_description.errors }}</small>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <hr>
+                    
+                    <div class="row">
+                        <div class="col-md-3"><div class="form-group"><label for="{{ form_new.hm.id_for_label }}">{{ form_new.hm.label }}</label>{{ form_new.hm }}</div></div>
+                        <div class="col-md-3"><div class="form-group"><label for="{{ form_new.km.id_for_label }}">{{ form_new.km.label }}</label>{{ form_new.km }}</div></div>
+                        <div class="col-md-3"><div class="form-group"><label for="{{ form_new.plan_hm_pre.id_for_label }}">{{ form_new.plan_hm_pre.label }}</label>{{ form_new.plan_hm_pre }}</div></div>
+                        <div class="col-md-3"><div class="form-group"><label for="{{ form_new.reference.id_for_label }}">{{ form_new.reference.label }}</label>{{ form_new.reference }}</div></div>
+                    </div>
+                    <hr>
+                    
+                    <div class="row">
+                        <div class="col-md-4"><div class="form-group"><label for="{{ form_new.date_finish.id_for_label }}">{{ form_new.date_finish.label }}</label>{{ form_new.date_finish }}</div></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-info">Simpan Data Baru</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}
