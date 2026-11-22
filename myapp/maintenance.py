@@ -8,10 +8,7 @@ import io
 warnings.filterwarnings("ignore", category=FutureWarning) 
 
 def process_maintenance_upload(excel_file, request):
-    """
-    Memproses file Excel, membersihkan data, memvalidasi Foreign Key secara agresif, 
-    dan menyimpan data Maintenance ke database.
-    """
+    
     total_uploaded = 0
     failed_rows = []
 
@@ -31,13 +28,10 @@ def process_maintenance_upload(excel_file, request):
         messages.error(request, f"Gagal membaca file. Pastikan file adalah Excel (.xlsx) atau CSV (.csv): {str(e)}")
         return 0, []
 
-    # Hapus baris yang semua nilainya NaN
     df.dropna(how='all', inplace=True) 
     
-    # FIX HEADER: Konversi nama kolom ke string, hapus spasi, dan ganti karakter aneh
     df.columns = [str(col).strip().replace('\xa0', ' ') for col in df.columns]
 
-    # DAFTAR KOLOM YANG WAJIB ADA
     expected_columns = [
         'Date IN', 'Work Order', 'Unit ID', 'Location', 'Code',
         'Problem', 'Job Description', 'HM', 'KM', 'Date Finish',
@@ -47,11 +41,8 @@ def process_maintenance_upload(excel_file, request):
     missing_cols = [col for col in expected_columns if col not in df.columns]
     if missing_cols:
         messages.error(request, f"❌ Kolom hilang di Excel. Cek penulisan atau spasi: {', '.join(missing_cols)}.")
-        # Tampilkan kolom yang ditemukan untuk debugging
         messages.warning(request, f"Kolom yang ditemukan: {df.columns.tolist()}") 
         return 0, []
-
-    # 2. Data Cleaning dan Konversi Tipe Data
     
     df['Date IN'] = pd.to_datetime(df['Date IN'].astype(str).str.strip().replace('nan', '', regex=False), errors='coerce', dayfirst=False).dt.date
     df['Date Finish'] = pd.to_datetime(df['Date Finish'].astype(str).str.strip().replace('nan', '', regex=False), errors='coerce', dayfirst=False).dt.date
